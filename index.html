@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI知识库系统 · 使用AI学习AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用AI Agent驱动个人知识管理——收集、编译、沉淀，三步闭环。">
+<style>
+/* ========== Tokens ========== */
+
+@font-face {
+  font-family: "TsangerJinKai02";
+  src: url("https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W04.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TsangerJinKai02";
+  src: url("https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W05.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --parchment:    #f5f4ed;
+  --ivory:        #faf9f5;
+  --warm-sand:    #e8e6dc;
+
+  --brand:        #1B365D;
+  --brand-light:  #2D5A8A;
+  --brand-tint:   #EEF2F7;
+
+  --near-black:   #141413;
+  --dark-warm:    #3d3d3a;
+  --olive:        #504e49;
+  --stone:        #6b6a64;
+
+  --border:       #e8e6dc;
+  --border-soft:  #e5e3d8;
+  --line:         #d8d5c8;
+
+  --serif: "TsangerJinKai02", "Source Han Serif SC",
+           "Noto Serif CJK SC", "Songti SC", "STSong",
+           Georgia, serif;
+  --sans:  var(--serif);
+  --mono:  "JetBrains Mono", "SF Mono", Consolas,
+           "TsangerJinKai02", "Source Han Serif SC",
+           monospace;
+  --latin-ui: "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--parchment);
+  color: var(--near-black);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.58;
+  letter-spacing: 0.4px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: var(--brand); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--brand-light); }
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 88px 64px 120px;
+}
+
+/* ========== Buttons ========== */
+
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--brand); color: var(--ivory);
+  font-family: var(--latin-ui); font-weight: 500; font-size: 15px;
+  padding: 13px 28px; border-radius: 999px; border: 1.5px solid var(--brand);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+.btn-primary:hover { background: var(--brand-light); border-color: var(--brand-light); color: var(--ivory); transform: translateY(-1px); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--latin-ui); font-weight: 500; font-size: 15px;
+  color: var(--brand);
+  background: transparent; padding: 13px 28px; border-radius: 999px;
+  border: 1.5px solid var(--brand);
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+.btn-ghost:hover { background: var(--brand-tint); color: var(--brand); transform: translateY(-1px); }
+
+/* ========== Hero ========== */
+
+.hero {
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 80px;
+}
+.eyebrow {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-family: var(--latin-ui); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.4px; color: var(--stone);
+  margin: 0 0 28px;
+}
+.version-link { color: var(--brand); font-weight: 600; }
+.version-link:hover { color: var(--brand-light); }
+.hero-links { display: flex; gap: 12px; align-items: center; }
+.hero-links a { color: var(--stone); display: flex; align-items: center; }
+.hero-links a:hover { color: var(--dark-warm); }
+
+.hero h1 {
+  font-family: var(--serif); font-weight: 500; font-size: 72px;
+  line-height: 1.15; letter-spacing: 2px; margin: 0 0 18px;
+  color: var(--near-black);
+  opacity: 0; transform: translateY(10px); filter: blur(6px);
+  animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
+}
+@keyframes hero-rise { to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+
+.hero .tagline {
+  font-family: var(--serif); font-weight: 400; font-size: 20px;
+  line-height: 1.55; letter-spacing: 0.4px; color: var(--olive);
+  margin: 0 0 28px; max-width: 680px;
+}
+
+.hero-cta { display: flex; align-items: center; gap: 24px; margin-top: 4px; }
+
+/* ========== Section primitives ========== */
+
+section { margin-bottom: 72px; }
+.section-head { margin-bottom: 24px; }
+.section-num {
+  font-family: var(--latin-ui); font-weight: 400; font-size: 14px;
+  color: var(--brand); letter-spacing: 0.4px; margin: 0 0 6px;
+}
+.section-title {
+  font-family: var(--serif); font-weight: 500; font-size: 34px;
+  line-height: 1.2; color: var(--near-black); margin: 0; letter-spacing: 1.2px;
+}
+.section-lede {
+  font-family: var(--serif); font-weight: 400; font-size: 17px;
+  line-height: 1.55; letter-spacing: 0.4px; color: var(--olive); margin: 14px 0 0;
+}
+
+/* ========== Manifesto ========== */
+
+.manifesto {
+  font-family: var(--serif); font-size: 20px; line-height: 1.55;
+  letter-spacing: 0.05em; color: var(--near-black); margin: 0 0 28px; font-weight: 400;
+}
+.manifesto em { color: var(--brand); font-style: normal; }
+
+/* ========== Workflow (5-step) ========== */
+
+.workflow {
+  display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0;
+}
+.workflow-step {
+  display: grid; grid-template-columns: 56px 1fr; column-gap: 24px;
+  padding: 28px 0; border-bottom: 1px solid var(--border-soft);
+  align-items: start;
+}
+.workflow-step:last-child { border-bottom: none; }
+.workflow-dot {
+  width: 56px; height: 56px; border-radius: 28px;
+  background: var(--brand); color: var(--ivory);
+  font-family: var(--serif); font-weight: 500; font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.workflow-dot.sync { background: var(--stone); }
+.workflow-body h3 {
+  font-family: var(--serif); font-weight: 500; font-size: 20px;
+  color: var(--near-black); margin: 0 0 8px; letter-spacing: 0.1px;
+}
+.workflow-body h3 code {
+  font-family: var(--mono); font-size: 14px; color: var(--brand);
+  background: var(--brand-tint); padding: 2px 8px; border-radius: 4px;
+}
+.workflow-body .what {
+  font-family: var(--serif); font-size: 15px; line-height: 1.65;
+  letter-spacing: 0.4px; color: var(--dark-warm); margin: 0;
+}
+.workflow-body .example {
+  font-family: var(--mono); font-size: 12px; color: var(--stone);
+  margin: 8px 0 0;
+}
+
+/* ========== Metrics ========== */
+
+.metrics { display: flex; gap: 40px; flex-wrap: wrap; }
+.metric { display: flex; flex-direction: column; gap: 4px; }
+.metric-value {
+  font-family: var(--serif); font-weight: 500; font-size: 40px;
+  line-height: 1; color: var(--near-black);
+}
+.metric-label { font-family: var(--latin-ui); font-size: 13px; color: var(--stone); }
+
+/* ========== Vault map ========== */
+
+.vault-map {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  list-style: none; margin: 0; padding: 0;
+}
+.vault-item {
+  border: 1px solid var(--border); border-radius: 8px; padding: 20px;
+  background: var(--ivory); transition: box-shadow 0.2s;
+}
+.vault-item:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.05); }
+.vault-item .vault-path {
+  font-family: var(--mono); font-size: 12px; color: var(--brand);
+  background: var(--brand-tint); padding: 2px 6px; border-radius: 3px;
+  display: inline-block; margin-bottom: 8px;
+}
+.vault-item .vault-label {
+  font-family: var(--serif); font-weight: 500; font-size: 17px;
+  color: var(--near-black); margin: 0 0 4px;
+}
+.vault-item .vault-desc {
+  font-family: var(--serif); font-size: 13px; color: var(--olive); line-height: 1.5; margin: 0;
+}
+.vault-item.wide { grid-column: span 3; }
+.vault-item.wide .vault-inner {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.vault-item .sub-path {
+  font-family: var(--mono); font-size: 11px; color: var(--brand-light);
+  margin: 0 0 2px;
+}
+.vault-item .sub-label {
+  font-family: var(--serif); font-size: 12px; color: var(--olive); line-height: 1.4;
+}
+
+/* ========== Knowledge tree ========== */
+
+.kn-tree {
+  font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  color: var(--dark-warm); background: var(--ivory);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 20px 24px; margin: 0;
+}
+.kn-tree .t-dir { color: var(--brand); font-weight: 500; }
+.kn-tree .t-file { color: var(--dark-warm); }
+.kn-tree .t-cnt { color: var(--stone); font-size: 11px; }
+.kn-tree .t-sep { color: var(--line); }
+
+/* ========== Case study ========== */
+
+.case-study {
+  border: 1px solid var(--border); border-radius: 10px; padding: 28px;
+  background: var(--ivory); margin-bottom: 24px;
+  transition: box-shadow 0.2s;
+}
+.case-study:last-child { margin-bottom: 0; }
+.case-study:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.06); }
+.case-label {
+  font-family: var(--latin-ui); font-size: 11px; font-weight: 500;
+  color: var(--brand); letter-spacing: 0.8px; text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.case-title {
+  font-family: var(--serif); font-weight: 500; font-size: 19px;
+  color: var(--near-black); margin: 0 0 16px; letter-spacing: 0.1px;
+}
+.case-flow {
+  display: flex; align-items: stretch; gap: 0; margin: 0 0 16px;
+}
+.case-node {
+  flex: 1; padding: 14px 16px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--parchment);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.case-node:first-child { border-radius: 6px 0 0 6px; }
+.case-node:last-child { border-radius: 0 6px 6px 0; }
+.case-node .node-label {
+  font-family: var(--latin-ui); font-size: 10px; font-weight: 500;
+  color: var(--stone); letter-spacing: 0.5px; text-transform: uppercase;
+}
+.case-node .node-value {
+  font-family: var(--serif); font-size: 14px; color: var(--near-black);
+  line-height: 1.4;
+}
+.case-arrow {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; flex-shrink: 0; color: var(--brand); font-size: 18px;
+  font-family: var(--serif);
+}
+.case-insight {
+  font-family: var(--serif); font-size: 14px; color: var(--olive);
+  line-height: 1.6; margin: 0; padding: 12px 16px;
+  background: var(--brand-tint); border-radius: 6px;
+}
+.case-insight strong { color: var(--brand); }
+
+/* ========== Skill cards ========== */
+
+.skill-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  list-style: none; margin: 0; padding: 0;
+}
+.skill-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 24px;
+  background: var(--ivory); transition: box-shadow 0.2s;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.skill-card:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.06); }
+.skill-card .skill-icon {
+  width: 36px; height: 36px; border-radius: 18px;
+  background: var(--brand); color: var(--ivory);
+  font-family: var(--serif); font-weight: 500; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1; flex-shrink: 0;
+}
+.skill-card h3 {
+  font-family: var(--serif); font-weight: 500; font-size: 17px;
+  color: var(--near-black); margin: 0;
+}
+.skill-card h3 code {
+  font-family: var(--mono); font-size: 12px; color: var(--brand);
+  background: var(--brand-tint); padding: 2px 6px; border-radius: 3px;
+}
+.skill-card .skill-trigger {
+  font-family: var(--mono); font-size: 11px; color: var(--brand);
+  background: var(--brand-tint); padding: 4px 8px; border-radius: 4px;
+  display: inline-block;
+}
+.skill-card .skill-desc {
+  font-family: var(--serif); font-size: 13px; line-height: 1.6;
+  color: var(--olive); margin: 0;
+}
+.skill-card .skill-flow {
+  font-family: var(--mono); font-size: 11px; color: var(--stone);
+  margin: 4px 0 0;
+}
+
+/* ========== FAQ ========== */
+
+.faq-pair { margin-bottom: 24px; }
+.faq-pair:last-child { margin-bottom: 0; }
+.faq dt {
+  font-family: var(--serif); font-weight: 500; font-size: 16px;
+  color: var(--near-black); margin: 0 0 6px;
+}
+.faq dd {
+  font-family: var(--serif); font-size: 14px; line-height: 1.55;
+  letter-spacing: 0.4px; color: var(--olive); margin: 0;
+}
+.faq code {
+  font-family: var(--mono); font-size: 12px; color: var(--brand);
+  background: var(--brand-tint); padding: 1px 6px; border-radius: 3px;
+}
+
+/* ========== Footer ========== */
+
+footer.foot {
+  margin-top: 56px; padding-top: 40px;
+  border-top: 1px solid var(--border-soft);
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 48px;
+  font-family: var(--serif); font-size: 13px; color: var(--stone);
+}
+.foot .mark { display: grid; grid-template-columns: auto; grid-template-rows: auto auto; gap: 2px; align-items: start; }
+.foot .mark .wm-name {
+  font-family: var(--serif); font-weight: 500; font-size: 28px;
+  color: var(--near-black); line-height: 1.1; letter-spacing: 0;
+}
+.foot .mark .wm-line { font-size: 13px; color: var(--olive); }
+.foot .colophon { text-align: right; max-width: 480px; }
+.foot .colophon .links {
+  font-family: var(--latin-ui); color: var(--dark-warm); margin-bottom: 16px; line-height: 1.55;
+}
+.foot .colophon .links a { color: var(--dark-warm); }
+.foot .colophon .links a:hover { color: var(--brand); }
+.foot .colophon .ethos {
+  color: var(--olive); font-style: italic; line-height: 1.55;
+  max-width: 360px; margin-left: auto;
+}
+
+/* ========== Knowledge Graph ========== */
+
+.knowledge-graph {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--ivory);
+  overflow: hidden;
+  margin-top: 24px;
+}
+.knowledge-graph svg { width: 100%; height: 100%; display: block; }
+.g-node { cursor: grab; }
+.g-node:active { cursor: grabbing; }
+.g-node circle { transition: opacity 0.2s, r 0.2s; }
+.g-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  fill: var(--dark-warm);
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill 0.2s, font-size 0.2s;
+}
+.g-link {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+  fill: none;
+  transition: stroke-opacity 0.2s, stroke-width 0.2s;
+}
+.g-node.dimmed circle { opacity: 0.15; }
+.g-node.highlighted circle { stroke-width: 2.5; stroke: var(--brand-tint); }
+.g-node.highlighted .g-label { fill: var(--brand); font-size: 11px; font-weight: 500; }
+.g-link.dimmed { stroke-opacity: 0.06; }
+.g-link.highlighted { stroke: var(--brand); stroke-opacity: 0.6; stroke-width: 1.8; }
+.graph-legend {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  margin-top: 14px; font-family: var(--latin-ui); font-size: 12px; color: var(--stone);
+}
+.graph-legend-item { display: flex; align-items: center; gap: 6px; }
+.graph-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.graph-hint {
+  font-family: var(--latin-ui); font-size: 11px; color: var(--stone);
+  margin-top: 8px; font-style: italic; opacity: 0.7;
+}
+.graph-fade-in {
+  opacity: 0; transform: translateY(8px);
+  animation: graph-rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) 300ms forwards;
+}
+@keyframes graph-rise { to { opacity: 1; transform: translateY(0); } }
+
+/* ========== Responsive ========== */
+
+@media (max-width: 880px) {
+  .page { padding: 64px 32px 80px; }
+  .hero { margin-bottom: 56px; padding-bottom: 32px; }
+  .hero h1 { font-size: 48px; letter-spacing: 1px; }
+  .hero .tagline { font-size: 17px; }
+  section { margin-bottom: 56px; }
+  .section-title { font-size: 30px; }
+  .vault-map { grid-template-columns: 1fr; }
+  .vault-item.wide { grid-column: span 1; }
+  .vault-item.wide .vault-inner { grid-template-columns: 1fr; }
+  .skill-grid { grid-template-columns: 1fr; }
+  .case-flow { flex-direction: column; }
+  .case-arrow { width: auto; padding: 4px 0; transform: rotate(90deg); }
+  .case-node:first-child { border-radius: 6px; }
+  .case-node:last-child { border-radius: 6px; }
+  .foot { flex-direction: column; align-items: flex-start; gap: 32px; }
+  .foot .colophon { text-align: left; max-width: 100%; }
+  .foot .colophon .ethos { margin-left: 0; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 36px; }
+  .hero .tagline { font-size: 16px; }
+  .hero-cta { flex-direction: row; gap: 12px; }
+  .btn-primary, .btn-ghost { flex: 1; padding: 13px 16px; justify-content: center; }
+  .metrics { gap: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 { animation: none; opacity: 1; transform: none; filter: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ============ Hero ============ -->
+  <header class="hero">
+    <div class="eyebrow">
+      <span>使用 AI 学习 AI · <a class="version-link">v2.0</a></span>
+    </div>
+
+    <h1>AI知识库系统</h1>
+
+    <p class="tagline">用 AI 帮你把<strong>看过的东西</strong>变成<strong>真正懂的</strong>——收集、编译、沉淀、复盘，四步闭环。不只是收藏，是穿透表面信息，提炼底层规律。</p>
+
+    <div class="hero-cta">
+      <a class="btn-primary" href="#workflow">看它怎么工作</a>
+    </div>
+  </header>
+
+  <!-- ============ 01 · 完整流程 ============ -->
+  <section id="workflow">
+    <div class="section-head">
+      <p class="section-num">01 · 流程</p>
+      <h2 class="section-title">一条知识从入口到沉淀，五步闭环</h2>
+      <p class="section-lede">看过的文章不等于学到的知识。这个系统让每一条信息都经过 AI 提炼和你的确认，变成真正属于你的东西——而且每天复盘时自动校准方向。</p>
+    </div>
+
+    <div class="workflow">
+      <div class="workflow-step">
+        <div class="workflow-dot">1</div>
+        <div class="workflow-body">
+          <h3>收集</h3>
+          <p class="what">看到好文章、学到新东西，随手丢进收件箱。不用整理，先收进来。</p>
+          <p class="example">→ 0-inbox / AI平权思维.md</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-dot">2</div>
+        <div class="workflow-body">
+          <h3>横纵研究 · <code>/hv-analysis</code></h3>
+          <p class="what">遇到新领域，AI 做纵向历史脉络 + 横向竞品对比，帮你快速建立认知框架。不用自己从零挖，AI 先帮你画地图。</p>
+          <p class="example">→ 3-resources / RAG-研究报告.md</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-dot">3</div>
+        <div class="workflow-body">
+          <h3>AI 编译 · <code>/knowledge-compile</code></h3>
+          <p class="what">对着笔记说"帮我消化这个"。AI 提取核心观点、识别关键规律，降维提炼成结构化的知识条目。产出先展示给你看，你说了"写入"才会存入知识库。</p>
+          <p class="example">→ 4-元认知 / wiki / RAG.md &nbsp;|&nbsp; 4-元认知 / principles / 加分思维.md</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-dot">4</div>
+        <div class="workflow-body">
+          <h3>每日复盘 · <code>/daily-review</code></h3>
+          <p class="what">每天结束时，AI 以战略顾问视角帮你审视：今天学了什么、时间花在哪、方向偏了没有。自动关联你的个人目标，发现偏差会提醒你。必须联网搜索外部洞察，不做信息茧房。</p>
+          <p class="example">→ 5-journals / 2026-06-08.md（含AI复盘6大模块）</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-dot sync">↻</div>
+        <div class="workflow-body">
+          <h3>自动同步 · <code>/system-sync</code></h3>
+          <p class="what">复盘归档后自动执行：同步 wiki 索引、更新 CLAUDE.md、校准说明书。系统文件永远和 vault 实际状态保持一致，不需要你手动维护。</p>
+          <p class="example">→ 检查 wiki 索引 / 补 RAG 总览链接 / 更新 Skills 列表</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · Vault 结构 ============ -->
+  <section>
+    <div class="section-head">
+      <p class="section-num">02 · 结构</p>
+      <h2 class="section-title">六层文件夹，从原料到精华</h2>
+      <p class="section-lede">底层管原料和项目，顶层沉淀经过 AI 编译的知识精华。越往上越精炼，越往下越原始。</p>
+    </div>
+
+    <ul class="vault-map">
+      <li class="vault-item">
+        <span class="vault-path">0-inbox/</span>
+        <p class="vault-label">收件箱</p>
+        <p class="vault-desc">碎片想法、网文剪藏，未经处理的原始素材。随手丢进来，不做整理</p>
+      </li>
+      <li class="vault-item">
+        <span class="vault-path">1-projects/</span>
+        <p class="vault-label">项目空间</p>
+        <p class="vault-desc">有截止日期的事务——电销任务系统、自媒体运营、产品工作流</p>
+      </li>
+      <li class="vault-item">
+        <span class="vault-path">2-areas/</span>
+        <p class="vault-label">责任领域</p>
+        <p class="vault-desc">需持续维护的长期域——健康、财务、技能提升、生活</p>
+      </li>
+      <li class="vault-item">
+        <span class="vault-path">3-resources/</span>
+        <p class="vault-label">参考资料</p>
+        <p class="vault-desc">原文归档——RAG研究报告、前端设计系统报告，保留原文不做修改</p>
+      </li>
+      <li class="vault-item">
+        <span class="vault-path">4-元认知/</span>
+        <p class="vault-label">编译精华 ⚠️</p>
+        <p class="vault-desc">AI 编译 + 你确认后的知识精华。三个子目录，只允许 Skill 写入，禁止手动搬运</p>
+      </li>
+      <li class="vault-item">
+        <span class="vault-path">5-journals/</span>
+        <p class="vault-label">每日复盘</p>
+        <p class="vault-desc">以顾问视角审视时间投入与方向偏差，持续校准。含 AI 复盘6大模块</p>
+      </li>
+    </ul>
+
+    <h3 style="font-family:var(--serif);font-weight:500;font-size:19px;color:var(--near-black);margin:32px 0 16px;">知识精华内部结构</h3>
+
+    <pre class="kn-tree"><span class="t-dir">4-元认知/</span>
+├── <span class="t-dir">wiki/</span>          <span class="t-cnt">14条 · 编译后的结构化知识</span>
+│   ├── RAG.md                    <span class="t-cnt">← 总览条目（入口）</span>
+│   ├── RAG-流程与组件.md         <span class="t-cnt">← 子条目</span>
+│   ├── RAG-切片实战.md           <span class="t-cnt">← 子条目</span>
+│   ├── RAG-向量索引与混合检索.md <span class="t-cnt">← 子条目</span>
+│   ├── ...                       <span class="t-cnt">（共10条RAG子条目）</span>
+│   ├── 内容创作.md               <span class="t-cnt">← 总览条目</span>
+│   └── AI知识库系统说明书.md     <span class="t-cnt">← 系统文档</span>
+├── <span class="t-dir">principles/</span>    <span class="t-cnt">7条 · 跨域底层规律（≤100字/条）</span>
+│   ├── 价值迁移定律.md           <span class="t-cnt">← 生产成本→0时，价值从省时间迁移到定规则</span>
+│   ├── 加分思维.md               <span class="t-cnt">← 不做是0分，做了30分也比原地强</span>
+│   ├── 有限游戏与无限游戏.md     <span class="t-cnt">← 打工是有限游戏，人生需要无限游戏</span>
+│   └── ...                       <span class="t-cnt">（好奇心优先、框架起点、切片优先、销售即生存）</span>
+└── <span class="t-dir">models/</span>        <span class="t-cnt">0条 · 心智模型（待积累）</span></pre>
+  </section>
+
+  <!-- ============ 03 · 知识图谱 ============ -->
+  <section>
+    <div class="section-head">
+      <p class="section-num">03 · 知识库</p>
+      <h2 class="section-title">运行 10 天沉淀了什么</h2>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric-value">14</span>
+        <span class="metric-label">知识条目（wiki）</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">7</span>
+        <span class="metric-label">跨域原则卡片</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">9</span>
+        <span class="metric-label">每日复盘日志</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">6</span>
+        <span class="metric-label">AI Skill</span>
+      </div>
+    </div>
+
+    <div class="graph-fade-in">
+      <div class="knowledge-graph" id="knowledgeGraph"></div>
+      <div class="graph-legend">
+        <div class="graph-legend-item"><div class="graph-legend-dot" style="background:#1B365D"></div>知识条目（wiki）</div>
+        <div class="graph-legend-item"><div class="graph-legend-dot" style="background:#1B365D;box-shadow:0 0 0 3px #EEF2F7"></div>主题入口（hub）</div>
+        <div class="graph-legend-item"><div class="graph-legend-dot" style="background:#2D5A8A"></div>原则卡片</div>
+        <div class="graph-legend-item"><div class="graph-legend-dot" style="background:#6b6a64"></div>连线（双向引用）</div>
+      </div>
+      <p class="graph-hint">悬停节点查看关联 · 拖拽调整布局 · 滚轮缩放</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 · 日常 ============ -->
+  <section>
+    <div class="section-head">
+      <p class="section-num">04 · 日常</p>
+      <h2 class="section-title">不只是学知识，是你的工作操作系统</h2>
+      <p class="section-lede">同一个 vault，同一个 AI 引擎，从知识积累延伸到产品工作流、数据工具、交互原型、个人小工具——所有日常产出都在一个系统里闭环。</p>
+    </div>
+
+    <ul class="skill-grid">
+      <li class="skill-card">
+        <h3>产品工作流</h3>
+        <p class="skill-desc">背景交代 → PRD → 交互演示页 → 技术交付 → 上线。每个阶段 AI 协作产出，确认后锁定再进入下一阶段。已驱动电销任务系统、电销业绩两个生产系统。</p>
+        <p class="skill-flow">PRD v1.3 · 状态机8态 · 已上线运营</p>
+      </li>
+      <li class="skill-card">
+        <h3>数据库直查工具</h3>
+        <p class="skill-desc">自建 MCP Server，让 Claude Code 直接查公司 MySQL。只读安全校验，拒绝非 SELECT 语句。日常跑员工任务下发统计，一句话出数据。</p>
+        <p class="skill-flow">MCP stdio → 只读校验 → SQL 执行 → JSON 返回</p>
+      </li>
+      <li class="skill-card">
+        <h3>交互演示页</h3>
+        <p class="skill-desc">产品方案不用 PPT，直接生成 HTML 交互原型。电销系统产品演示、线索下发规则动画、业绩表交互demo——6 个演示页，沟通效率翻倍。</p>
+        <p class="skill-flow">需求 → HTML + CSS 交互页 → 浏览器演示</p>
+      </li>
+      <li class="skill-card">
+        <h3>内容创作流水线</h3>
+        <p class="skill-desc">知识库素材 → 风格匹配 → 大纲 → 全文。素材不足时拒绝写稿，先编译补知识。卡兹克风格 Skill 内置4层自检体系，从硬规则到"人味"逐层扫描。</p>
+        <p class="skill-flow">wiki + 原则 → 联网补充 → 4层自检 → 成稿</p>
+      </li>
+      <li class="skill-card">
+        <h3>每日战略复盘</h3>
+        <p class="skill-desc">6 大模块：时间审计 → 决策评分（A/B/C/D）→ 学习审计 → 趋势校准 → 外部洞察（强制联网）→ 明日预演。不是日记，是CEO视角的日度经营会议。</p>
+        <p class="skill-flow">4路数据加载 → 6模块分析 → 讨论 → 写入</p>
+      </li>
+      <li class="skill-card">
+        <h3>个人小工具</h3>
+        <p class="skill-desc">吉他指板音阶实验室——SVG 交互指板，选调式、点位置、显音名。学乐器时顺手用 AI 做了个工具，10 分钟从想法到可用。</p>
+        <p class="skill-flow">想法 → 对话描述 → HTML + SVG → 即时可用</p>
+      </li>
+    </ul>
+
+    <div class="metrics" style="margin-top:32px;">
+      <div class="metric">
+        <span class="metric-value">2</span>
+        <span class="metric-label">上线生产系统</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">6</span>
+        <span class="metric-label">交互演示页</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">1</span>
+        <span class="metric-label">MCP 数据工具</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">∞</span>
+        <span class="metric-label">可扩展方向</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · 6个 Skill ============ -->
+  <section>
+    <div class="section-head">
+      <p class="section-num">05 · Skills</p>
+      <h2 class="section-title">六个 AI Skill，各司其职</h2>
+      <p class="section-lede">每个 Skill 是一段定义好的工作流：触发词 → 数据加载 → AI 处理 → 你确认 → 写入。不是聊天，是结构化执行。</p>
+    </div>
+
+    <ul class="skill-grid">
+      <li class="skill-card">
+        <h3>每日复盘 <code>/daily-review</code></h3>
+        <span class="skill-trigger">"复盘" "今天怎么样"</span>
+        <p class="skill-desc">以战略顾问视角审视时间投入与方向偏差。6大模块：时间审计→决策复盘→学习审计→趋势校准→外部洞察（强制联网）→明日预演。</p>
+        <p class="skill-flow">4路数据 → 6模块输出 → 讨论 → 确认写入 → /system-sync</p>
+      </li>
+      <li class="skill-card">
+        <h3>知识编译 <code>/knowledge-compile</code></h3>
+        <span class="skill-trigger">"编译" "消化这个" "降维"</span>
+        <p class="skill-desc">降维四步：剥壳→取核→降维→编链。产出 wiki 条目（≤400字）、原则卡片（≤100字）、心智模型（≤300字）三种形态。</p>
+        <p class="skill-flow">原料 → 降维提炼 → 联网补充 → 产出 → 确认写入</p>
+      </li>
+      <li class="skill-card">
+        <h3>横纵研究 <code>/hv-analysis</code></h3>
+        <span class="skill-trigger">"研究" "帮我了解" "分析"</span>
+        <p class="skill-desc">对任何研究对象做纵向（历时）+ 横向（共时）深度研究，快速建立认知框架。</p>
+        <p class="skill-flow">主题 → 纵向时间线 + 横向对比 → 结构化报告</p>
+      </li>
+      <li class="skill-card">
+        <h3>公众号写作 <code>/khazix-writer</code></h3>
+        <span class="skill-trigger">"写稿子" "出稿" "帮我写"</span>
+        <p class="skill-desc">数字生命卡兹克的公众号长文写作 Skill。基于素材产出公众号风格文章。</p>
+        <p class="skill-flow">素材 → 风格匹配 → 大纲 → 全文 → 确认</p>
+      </li>
+      <li class="skill-card">
+        <h3>写作产出 <code>/writing</code></h3>
+        <span class="skill-trigger">"写文章" "写一篇"</span>
+        <p class="skill-desc">基于编译后的知识库素材产出文章。先读 wiki + 原则卡片找素材，素材不足时建议先编译。</p>
+        <p class="skill-flow">wiki素材 → 联网补充 → 大纲 → 全文 → 确认</p>
+      </li>
+      <li class="skill-card">
+        <h3>自动同步 <code>/system-sync</code></h3>
+        <span class="skill-trigger">"同步" "更新系统"（复盘后自动触发）</span>
+        <p class="skill-desc">复盘归档后自动执行6项同步：索引、链接、Skills列表、说明书、领域文件、inbox积压。</p>
+        <p class="skill-flow">复盘写入 → 6项检查 → 同步报告 → 确认更新</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============ 06 · FAQ ============ -->
+  <section>
+    <div class="section-head">
+      <p class="section-num">06 · 常见问题</p>
+      <h2 class="section-title">你可能想问的</h2>
+    </div>
+
+    <dl class="faq">
+      <div class="faq-pair">
+        <dt>和普通笔记软件有什么不同？</dt>
+        <dd>普通软件帮你<em>收藏</em>。这个系统帮你<em>消化</em>——AI 提炼核心观点、识别规律，你确认后才存入。收藏≠学到，编译过才算你的。3000字文章→100字原则，但这100字比原文更有用。</dd>
+      </div>
+      <div class="faq-pair">
+        <dt>为什么一定要确认才能写入？</dt>
+        <dd>AI 会犯错——编造不存在的概念、混淆相似的技术。让你先看一遍再决定写不写入，是防止错误知识污染你的知识库。人确认 = 质量守门。</dd>
+      </div>
+      <div class="faq-pair">
+        <dt>"编译"和"收藏"到底差在哪？</dt>
+        <dd>收藏是全文保存，3000字还是3000字，检索时照样大海捞针。编译是降维提炼：剥壳（去装饰）→ 取核（提论点）→ 降维（压缩到行动层）→ 编链（建双向链接）。编译后的知识更短、更准、更容易和已有知识产生化学反应。</dd>
+      </div>
+      <div class="faq-pair">
+        <dt>原则卡片100字能说清什么？</dt>
+        <dd>一条底层规律。比如"价值迁移定律"：生产成本趋近于零时，核心价值从省时间迁移到定规则。100字，但能解释 UI 组件战争、AI 写作、AI 编程三个看似无关的领域为什么走向同一个方向。原则越短，适用范围越广。</dd>
+      </div>
+      <div class="faq-pair">
+        <dt>技术栈是什么？</dt>
+        <dd><code>Claude Code</code> 作为 AI 引擎，<code>Custom Skills</code> 定义工作流，<code>Obsidian</code> 作为本地编辑器，所有内容以 <code>Markdown</code> 存储在本地文件夹中，完全可控。Git 版本管理，随时回滚。</dd>
+      </div>
+      <div class="faq-pair">
+        <dt>复盘后自动同步是什么意思？</dt>
+        <dd>每次复盘写入日志后，系统自动检查6项一致性：wiki索引有没有漏条目？CLAUDE.md的Skills列表过时没？RAG总览的链接全不全？说明书的数据还对不对？发现不一致就提醒你更新，不需要手动维护系统文件。</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- ============ Footer ============ -->
+  <footer class="foot">
+    <div class="mark">
+      <span class="wm-name">AI知识库系统</span>
+      <span class="wm-line">使用 AI 学习 AI · 收集 · 编译 · 沉淀 · 复盘</span>
+    </div>
+    <div class="colophon">
+      <p class="ethos">看过的不是知识，编译过的才是。</p>
+    </div>
+  </footer>
+
+</main>
+
+<!-- D3.js v7 — 国内 CDN -->
+<script src="https://cdn.bootcdn.net/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+if (typeof d3 === "undefined") {
+  var s = document.createElement("script");
+  s.src = "https://unpkg.com/d3@7";
+  document.head.appendChild(s);
+}
+</script>
+<script>
+(function() {
+  if (typeof d3 === "undefined") return;
+  // ========== 知识图谱数据 ==========
+  var nodes = [
+    { id: "RAG",              label: "RAG",              group: "wiki",   hub: true },
+    { id: "RAG-流程与组件",    label: "流程与组件",       group: "wiki" },
+    { id: "RAG-核心技术栈",    label: "核心技术栈",       group: "wiki" },
+    { id: "RAG-演进路线",      label: "演进路线",         group: "wiki" },
+    { id: "RAG-实战指南",      label: "实战指南",         group: "wiki",   hub: true },
+    { id: "RAG-切片实战",      label: "切片实战",         group: "wiki" },
+    { id: "RAG-检索优化",      label: "检索优化",         group: "wiki" },
+    { id: "RAG-知识库搭建",    label: "知识库搭建",       group: "wiki" },
+    { id: "RAG-LlamaIndex",    label: "LlamaIndex落地",   group: "wiki" },
+    { id: "RAG-向量索引",      label: "向量索引与混合检索", group: "wiki" },
+    { id: "内容创作",          label: "内容创作",         group: "wiki",   hub: true },
+    { id: "Skill迭代方法论",   label: "Skill迭代方法论",  group: "wiki" },
+    { id: "内容自检体系",      label: "内容自检体系",     group: "wiki" },
+    { id: "AI知识库系统说明书", label: "系统说明书",       group: "wiki" },
+    { id: "好奇心优先",        label: "好奇心优先",       group: "principle" },
+    { id: "框架起点原则",      label: "框架起点原则",     group: "principle" },
+    { id: "价值迁移定律",      label: "价值迁移定律",     group: "principle", hub: true },
+    { id: "切片优先原则",      label: "切片优先原则",     group: "principle" },
+    { id: "加分思维",          label: "加分思维",         group: "principle" },
+    { id: "有限游戏",          label: "有限游戏与无限游戏", group: "principle" },
+    { id: "销售即生存",        label: "销售即生存",       group: "principle" }
+  ];
+
+  var edges = [
+    { source: "RAG",             target: "RAG-流程与组件" },
+    { source: "RAG",             target: "RAG-核心技术栈" },
+    { source: "RAG",             target: "RAG-演进路线" },
+    { source: "RAG",             target: "RAG-实战指南" },
+    { source: "RAG",             target: "RAG-向量索引" },
+    { source: "RAG",             target: "AI知识库系统说明书" },
+    { source: "RAG-流程与组件",   target: "RAG-核心技术栈" },
+    { source: "RAG-流程与组件",   target: "RAG-演进路线" },
+    { source: "RAG-流程与组件",   target: "RAG-切片实战" },
+    { source: "RAG-流程与组件",   target: "RAG-检索优化" },
+    { source: "RAG-核心技术栈",   target: "RAG-演进路线" },
+    { source: "RAG-核心技术栈",   target: "RAG-切片实战" },
+    { source: "RAG-演进路线",     target: "RAG-实战指南" },
+    { source: "RAG-实战指南",     target: "RAG-切片实战" },
+    { source: "RAG-实战指南",     target: "RAG-检索优化" },
+    { source: "RAG-实战指南",     target: "RAG-知识库搭建" },
+    { source: "RAG-实战指南",     target: "RAG-LlamaIndex" },
+    { source: "RAG-实战指南",     target: "RAG-向量索引" },
+    { source: "RAG-实战指南",     target: "RAG-流程与组件" },
+    { source: "RAG-实战指南",     target: "RAG-演进路线" },
+    { source: "RAG-实战指南",     target: "RAG-核心技术栈" },
+    { source: "RAG-切片实战",     target: "RAG-LlamaIndex" },
+    { source: "RAG-切片实战",     target: "RAG-实战指南" },
+    { source: "RAG-检索优化",     target: "RAG-向量索引" },
+    { source: "RAG-检索优化",     target: "RAG-实战指南" },
+    { source: "RAG-检索优化",     target: "RAG-知识库搭建" },
+    { source: "RAG-知识库搭建",   target: "RAG-实战指南" },
+    { source: "RAG-知识库搭建",   target: "RAG-切片实战" },
+    { source: "RAG-知识库搭建",   target: "RAG-LlamaIndex" },
+    { source: "RAG-LlamaIndex",   target: "RAG-切片实战" },
+    { source: "RAG-LlamaIndex",   target: "RAG-检索优化" },
+    { source: "RAG-LlamaIndex",   target: "RAG-知识库搭建" },
+    { source: "RAG-向量索引",     target: "RAG" },
+    { source: "RAG-向量索引",     target: "RAG-流程与组件" },
+    { source: "RAG-向量索引",     target: "RAG-检索优化" },
+    { source: "RAG-向量索引",     target: "RAG-核心技术栈" },
+    { source: "内容创作",        target: "Skill迭代方法论" },
+    { source: "内容创作",        target: "内容自检体系" },
+    { source: "Skill迭代方法论", target: "内容自检体系" },
+    { source: "RAG-实战指南",     target: "切片优先原则" },
+    { source: "RAG-切片实战",     target: "切片优先原则" },
+    { source: "切片优先原则",     target: "RAG-切片实战" },
+    { source: "切片优先原则",     target: "RAG-LlamaIndex" },
+    { source: "内容创作",        target: "价值迁移定律" },
+    { source: "内容创作",        target: "好奇心优先" },
+    { source: "内容创作",        target: "框架起点原则" },
+    { source: "Skill迭代方法论", target: "价值迁移定律" },
+    { source: "内容自检体系",     target: "价值迁移定律" },
+    { source: "价值迁移定律",     target: "好奇心优先" },
+    { source: "价值迁移定律",     target: "框架起点原则" },
+    { source: "价值迁移定律",     target: "Skill迭代方法论" },
+    { source: "价值迁移定律",     target: "内容自检体系" },
+    { source: "加分思维",        target: "价值迁移定律" },
+    { source: "加分思维",        target: "框架起点原则" },
+    { source: "加分思维",        target: "Skill迭代方法论" },
+    { source: "加分思维",        target: "内容自检体系" },
+    { source: "有限游戏",        target: "加分思维" },
+    { source: "有限游戏",        target: "价值迁移定律" },
+    { source: "有限游戏",        target: "好奇心优先" },
+    { source: "销售即生存",      target: "加分思维" },
+    { source: "销售即生存",      target: "有限游戏" },
+    { source: "销售即生存",      target: "价值迁移定律" },
+    { source: "销售即生存",      target: "好奇心优先" }
+  ];
+
+  // 去重
+  var edgeSet = {};
+  var uniqueEdges = [];
+  edges.forEach(function(e) {
+    var key = [e.source, e.target].sort().join("|");
+    if (!edgeSet[key]) { edgeSet[key] = true; uniqueEdges.push(e); }
+  });
+
+  // 颜色 & 尺寸
+  var colors = { wiki: "#1B365D", principle: "#2D5A8A" };
+  function r(d) { return d.hub ? 18 : (d.group === "principle" ? 10 : 12); }
+
+  // 容器尺寸
+  var container = document.getElementById("knowledgeGraph");
+  var W = container.clientWidth || 960;
+  var H = container.clientHeight || Math.round(W * 9 / 16);
+
+  var svg = d3.select("#knowledgeGraph").append("svg").attr("viewBox", [0, 0, W, H]);
+  var gRoot = svg.append("g");
+
+  // 缩放
+  svg.call(d3.zoom().scaleExtent([0.3, 4]).on("zoom", function(e) {
+    gRoot.attr("transform", e.transform);
+  }));
+
+  // 力模拟（先创建，再绑定拖拽）
+  var simulation = d3.forceSimulation(nodes)
+    .force("link", d3.forceLink(uniqueEdges).id(function(d) { return d.id; }).distance(function(d) {
+      var s = nodes.find(function(n) { return n.id === (typeof d.source === "object" ? d.source.id : d.source); });
+      var t = nodes.find(function(n) { return n.id === (typeof d.target === "object" ? d.target.id : d.target); });
+      return (s && s.hub) || (t && t.hub) ? 70 : 55;
+    }).strength(0.4))
+    .force("charge", d3.forceManyBody().strength(-120))
+    .force("center", d3.forceCenter(W / 2, H / 2))
+    .force("collision", d3.forceCollide().radius(function(d) { return r(d) + 22; }))
+    .force("x", d3.forceX(W / 2).strength(0.04))
+    .force("y", d3.forceY(H / 2).strength(0.04))
+    .on("tick", ticked);
+
+  function ticked() {
+    link.attr("x1", function(d) { return d.source.x; })
+        .attr("y1", function(d) { return d.source.y; })
+        .attr("x2", function(d) { return d.target.x; })
+        .attr("y2", function(d) { return d.target.y; });
+    node.attr("transform", function(d) { return "translate(" + d.x + "," + d.y + ")"; });
+  }
+
+  // 链接
+  var link = gRoot.append("g").selectAll("line").data(uniqueEdges).join("line").attr("class", "g-link");
+
+  // 节点（simulation 已声明，可安全绑定拖拽）
+  var node = gRoot.append("g").selectAll("g").data(nodes).join("g").attr("class", "g-node")
+    .call(d3.drag()
+      .on("start", function(e, d) { if (!e.active) simulation.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", function(e, d) { d.fx = e.x; d.fy = e.y; })
+      .on("end", function(e, d) { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+    );
+
+  // 节点圆
+  node.append("circle")
+    .attr("r", function(d) { return r(d); })
+    .attr("fill", function(d) { return colors[d.group]; })
+    .attr("stroke", function(d) { return d.hub ? "#EEF2F7" : "none"; })
+    .attr("stroke-width", function(d) { return d.hub ? 3 : 0; });
+
+  // hub 光晕
+  node.filter(function(d) { return d.hub; })
+    .insert("circle", ":first-child")
+    .attr("r", function(d) { return r(d) + 6; })
+    .attr("fill", "none")
+    .attr("stroke", function(d) { return colors[d.group]; })
+    .attr("stroke-width", 1)
+    .attr("stroke-opacity", 0.2);
+
+  // 标签
+  node.append("text")
+    .attr("class", "g-label")
+    .attr("dy", function(d) { return r(d) + 14; })
+    .text(function(d) { return d.label; });
+
+  // Hover 高亮
+  node.on("mouseenter", function(e, d) {
+    var conn = {};
+    conn[d.id] = true;
+    uniqueEdges.forEach(function(edge) {
+      var sid = edge.source.id || edge.source;
+      var tid = edge.target.id || edge.target;
+      if (sid === d.id) conn[tid] = true;
+      if (tid === d.id) conn[sid] = true;
+    });
+    node.classed("highlighted", function(n) { return n.id === d.id; })
+        .classed("dimmed", function(n) { return n.id !== d.id && !conn[n.id]; });
+    link.classed("highlighted", function(l) {
+      var sid = l.source.id || l.source;
+      var tid = l.target.id || l.target;
+      return sid === d.id || tid === d.id;
+    }).classed("dimmed", function(l) {
+      var sid = l.source.id || l.source;
+      var tid = l.target.id || l.target;
+      return sid !== d.id && tid !== d.id;
+    });
+  }).on("mouseleave", function() {
+    node.classed("highlighted", false).classed("dimmed", false);
+    link.classed("highlighted", false).classed("dimmed", false);
+  });
+
+  // 响应式
+  window.addEventListener("resize", function() {
+    var w = container.clientWidth || W;
+    var h = container.clientHeight || Math.round(w * 9 / 16);
+    svg.attr("viewBox", [0, 0, w, h]);
+    simulation.force("center", d3.forceCenter(w / 2, h / 2));
+    simulation.alpha(0.3).restart();
+  });
+})();
+</script>
+</body>
+</html>
